@@ -1,0 +1,251 @@
+{
+  "env": {
+    "torch_version": "2.14.1+cu126",
+    "cuda_available": "True",
+    "cuda_version": "12.6",
+    "gpu_name": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+    "gpu_sm_count": "46",
+    "gpu_mem_gb": "8.00"
+  },
+  "01_fused_d2d": {
+    "module": "01_fused_d2d",
+    "results": [
+      {
+        "num_copies": 32,
+        "block_kb": 16,
+        "baseline_ms": 0.5019,
+        "optimized_ms": 0.0377,
+        "saved_ms": 0.4642,
+        "speedup": 13.31
+      },
+      {
+        "num_copies": 64,
+        "block_kb": 16,
+        "baseline_ms": 0.9886,
+        "optimized_ms": 0.0512,
+        "saved_ms": 0.9374,
+        "speedup": 19.31
+      },
+      {
+        "num_copies": 128,
+        "block_kb": 16,
+        "baseline_ms": 1.9962,
+        "optimized_ms": 0.0565,
+        "saved_ms": 1.9397,
+        "speedup": 35.33
+      },
+      {
+        "num_copies": 256,
+        "block_kb": 16,
+        "baseline_ms": 3.9725,
+        "optimized_ms": 0.0787,
+        "saved_ms": 3.8938,
+        "speedup": 50.48
+      }
+    ]
+  },
+  "02_async_allgather": {
+    "module": "02_async_allgather",
+    "results": [
+      {
+        "scenario": "EP-8 Light (8MB)",
+        "payload_mb": 8.0,
+        "baseline_ms": 3.2499,
+        "optimized_ms": 2.6299,
+        "saved_ms": 0.62,
+        "speedup": 1.24
+      },
+      {
+        "scenario": "EP-8 Medium (16MB)",
+        "payload_mb": 16.0,
+        "baseline_ms": 2.5972,
+        "optimized_ms": 2.0542,
+        "saved_ms": 0.543,
+        "speedup": 1.26
+      },
+      {
+        "scenario": "EP-8 Heavy (32MB)",
+        "payload_mb": 32.0,
+        "baseline_ms": 3.5484,
+        "optimized_ms": 2.4205,
+        "saved_ms": 1.1279,
+        "speedup": 1.47
+      }
+    ]
+  },
+  "03_sync_elimination": {
+    "module": "03_sync_elimination",
+    "results": [
+      {
+        "meta_kb": 256,
+        "num_steps": 30,
+        "baseline_total_ms": 25.2139,
+        "optimized_total_ms": 22.3256,
+        "per_step_saved_ms": 0.0963,
+        "speedup": 1.13,
+        "baseline_gpu_busy_pct": 100.0,
+        "optimized_gpu_busy_pct": 100.0
+      },
+      {
+        "meta_kb": 1024,
+        "num_steps": 30,
+        "baseline_total_ms": 41.2729,
+        "optimized_total_ms": 29.1378,
+        "per_step_saved_ms": 0.4045,
+        "speedup": 1.42,
+        "baseline_gpu_busy_pct": 53.5,
+        "optimized_gpu_busy_pct": 52.9
+      },
+      {
+        "meta_kb": 4096,
+        "num_steps": 30,
+        "baseline_total_ms": 60.7082,
+        "optimized_total_ms": 26.9312,
+        "per_step_saved_ms": 1.1259,
+        "speedup": 2.25,
+        "baseline_gpu_busy_pct": 83.6,
+        "optimized_gpu_busy_pct": 40.1
+      }
+    ]
+  },
+  "04_moe_multistream": {
+    "module": "04_moe_multistream",
+    "sm_saturation_sweep": [
+      {
+        "matrix_size": "256x256",
+        "regime": "SM未打满 (Case 3)",
+        "serial_ms": 0.3835,
+        "multistream_ms": 0.2514,
+        "saved_ms": 0.1321,
+        "speedup": 1.53
+      },
+      {
+        "matrix_size": "512x512",
+        "regime": "SM部分并行 (Case 3)",
+        "serial_ms": 0.6022,
+        "multistream_ms": 0.5678,
+        "saved_ms": 0.0344,
+        "speedup": 1.06
+      },
+      {
+        "matrix_size": "1024x1024",
+        "regime": "SM趋近饱和",
+        "serial_ms": 2.2208,
+        "multistream_ms": 1.837,
+        "saved_ms": 0.3838,
+        "speedup": 1.21
+      },
+      {
+        "matrix_size": "2048x2048",
+        "regime": "SM打满 (Case 2)",
+        "serial_ms": 7.4026,
+        "multistream_ms": 7.0827,
+        "saved_ms": 0.3199,
+        "speedup": 1.05
+      }
+    ],
+    "moe_results": [
+      {
+        "num_tokens": 1,
+        "layers": 8,
+        "serial_ms": 1.7837,
+        "multistream_ms": 1.5901,
+        "saved_ms": 0.1936,
+        "speedup": 1.12
+      },
+      {
+        "num_tokens": 4,
+        "layers": 8,
+        "serial_ms": 3.8958,
+        "multistream_ms": 3.8765,
+        "saved_ms": 0.0193,
+        "speedup": 1.0
+      },
+      {
+        "num_tokens": 8,
+        "layers": 8,
+        "serial_ms": 6.2687,
+        "multistream_ms": 6.336,
+        "saved_ms": -0.0673,
+        "speedup": 0.99
+      },
+      {
+        "num_tokens": 16,
+        "layers": 8,
+        "serial_ms": 11.1627,
+        "multistream_ms": 11.2343,
+        "saved_ms": -0.0716,
+        "speedup": 0.99
+      },
+      {
+        "num_tokens": 32,
+        "layers": 8,
+        "serial_ms": 22.0404,
+        "multistream_ms": 22.2485,
+        "saved_ms": -0.2081,
+        "speedup": 0.99
+      }
+    ]
+  },
+  "05_speculative_mtp": {
+    "module": "05_speculative_mtp",
+    "results": [
+      {
+        "batch_size": 1,
+        "decode_steps": 20,
+        "accept_rate_pct": 25.0,
+        "total_tokens_generated": 26,
+        "eager_serial_total_ms": 641.4469,
+        "serial_total_ms": 75.5759,
+        "overlap_total_ms": 84.5056,
+        "cudagraph_speedup": 8.49,
+        "serial_step_ms": 3.7788,
+        "overlap_step_ms": 4.2253,
+        "gain_pct": -11.82,
+        "speedup": 0.894
+      },
+      {
+        "batch_size": 4,
+        "decode_steps": 20,
+        "accept_rate_pct": 35.0,
+        "total_tokens_generated": 112,
+        "eager_serial_total_ms": 607.1097,
+        "serial_total_ms": 87.3457,
+        "overlap_total_ms": 80.6596,
+        "cudagraph_speedup": 6.95,
+        "serial_step_ms": 4.3673,
+        "overlap_step_ms": 4.033,
+        "gain_pct": 7.65,
+        "speedup": 1.083
+      },
+      {
+        "batch_size": 16,
+        "decode_steps": 20,
+        "accept_rate_pct": 30.0,
+        "total_tokens_generated": 432,
+        "eager_serial_total_ms": 623.9209,
+        "serial_total_ms": 97.8321,
+        "overlap_total_ms": 88.2808,
+        "cudagraph_speedup": 6.38,
+        "serial_step_ms": 4.8916,
+        "overlap_step_ms": 4.414,
+        "gain_pct": 9.76,
+        "speedup": 1.108
+      },
+      {
+        "batch_size": 32,
+        "decode_steps": 20,
+        "accept_rate_pct": 26.9,
+        "total_tokens_generated": 844,
+        "eager_serial_total_ms": 603.0092,
+        "serial_total_ms": 110.8256,
+        "overlap_total_ms": 98.511,
+        "cudagraph_speedup": 5.44,
+        "serial_step_ms": 5.5413,
+        "overlap_step_ms": 4.9255,
+        "gain_pct": 11.11,
+        "speedup": 1.125
+      }
+    ]
+  }
+}

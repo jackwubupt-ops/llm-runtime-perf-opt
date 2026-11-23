@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380">
+<defs><style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+</style></defs>
+<rect x="0" y="0" width="760" height="380" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="28" y="32" font-size="16" font-weight="700" fill="#0F172A">02 · 异步 AllGather + pin_memory + Event 通信计算隐藏</text>
+<text x="28" y="52" font-size="12" fill="#64748B">NVIDIA GeForce RTX 3070 Ti Laptop GPU · 独立通信流仿真 + 异步固定内存 D2H + Event 延迟同步</text>
+<rect x="490" y="20" width="12" height="12" rx="3" fill="#94A3B8"/>
+<text x="508" y="30" font-size="12" fill="#334155">Sync Baseline</text>
+<rect x="615" y="20" width="12" height="12" rx="3" fill="#2563EB"/>
+<text x="633" y="30" font-size="12" fill="#334155">Async Overlap</text>
+<line x1="72" y1="316.0" x2="728" y2="316.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray=""/>
+<text x="62" y="320.0" text-anchor="end" font-size="11" fill="#64748B">0.00</text>
+<line x1="72" y1="268.0" x2="728" y2="268.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="62" y="272.0" text-anchor="end" font-size="11" fill="#64748B">0.87</text>
+<line x1="72" y1="220.0" x2="728" y2="220.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="62" y="224.0" text-anchor="end" font-size="11" fill="#64748B">1.73</text>
+<line x1="72" y1="172.0" x2="728" y2="172.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="62" y="176.0" text-anchor="end" font-size="11" fill="#64748B">2.60</text>
+<line x1="72" y1="124.0" x2="728" y2="124.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="62" y="128.0" text-anchor="end" font-size="11" fill="#64748B">3.46</text>
+<line x1="72" y1="76.0" x2="728" y2="76.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="62" y="80.0" text-anchor="end" font-size="11" fill="#64748B">4.33</text>
+<text x="18" y="196.0" transform="rotate(-90 18 196.0)" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Median Step Latency (ms)</text>
+<rect x="133.3" y="135.8" width="44.0" height="180.2" rx="4" fill="#94A3B8"/>
+<rect x="185.3" y="170.2" width="44.0" height="145.8" rx="4" fill="#2563EB"/>
+<text x="155.3" y="129.8" text-anchor="middle" font-size="11" fill="#475569">3.25</text>
+<text x="207.3" y="164.2" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8">2.63</text>
+<rect x="153.3" y="99.8" width="56.0" height="18" rx="9" fill="#DBEAFE"/>
+<text x="181.3" y="112.8" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">1.24x</text>
+<text x="181.3" y="338.0" text-anchor="middle" font-size="12" fill="#334155">EP-8 Light (8MB)</text>
+<rect x="352.0" y="172.0" width="44.0" height="144.0" rx="4" fill="#94A3B8"/>
+<rect x="404.0" y="202.1" width="44.0" height="113.9" rx="4" fill="#2563EB"/>
+<text x="374.0" y="166.0" text-anchor="middle" font-size="11" fill="#475569">2.60</text>
+<text x="426.0" y="196.1" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8">2.05</text>
+<rect x="372.0" y="136.0" width="56.0" height="18" rx="9" fill="#DBEAFE"/>
+<text x="400.0" y="149.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">1.26x</text>
+<text x="400.0" y="338.0" text-anchor="middle" font-size="12" fill="#334155">EP-8 Medium (16MB)</text>
+<rect x="570.7" y="119.3" width="44.0" height="196.7" rx="4" fill="#94A3B8"/>
+<rect x="622.7" y="181.8" width="44.0" height="134.2" rx="4" fill="#2563EB"/>
+<text x="592.7" y="113.3" text-anchor="middle" font-size="11" fill="#475569">3.55</text>
+<text x="644.7" y="175.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8">2.42</text>
+<rect x="590.7" y="83.3" width="56.0" height="18" rx="9" fill="#DBEAFE"/>
+<text x="618.7" y="96.3" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">1.47x</text>
+<text x="618.7" y="338.0" text-anchor="middle" font-size="12" fill="#334155">EP-8 Heavy (32MB)</text>
+</svg>
