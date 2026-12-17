@@ -1,33 +1,38 @@
-# CUDA 算子与 LLM 推理性能优化
+# LLM Runtime 与 MoE 专家并行通信
 
-[12 项 CUDA 算子](cuda-kernels/) · [内核源码](cuda-kernels/kernels.cu) · [实测数据](cuda-kernels/reference/summary.csv) · [运行时优化实验](RUNTIME.md)
+[MoE 通信实现](moe_ep/) · [本地验证](moe_ep/check.py) · [运行时实验](RUNTIME.md) · [技术报告](docs/technical-report.md) · [原始基准](benchmarks/results.json)
 
-在 RTX 3070 Ti Laptop GPU 上对比归约、归一化、激活函数、矩阵乘法与算子融合。每轮记录 78 组性能配置和 113 组数值检查，共运行三轮。原始计时和校验脚本随源码提供。
+本仓库研究两类推理问题：一类是专家并行中如何分发 Token 并准确恢复输出，另一类是如何减少 GPU 数据搬运、主机同步和串行调度带来的等待。
 
-## CUDA C++ 算子
+## MoE 专家并行
 
-| 实验 | 优化方法 | 结果 |
-|:--|:--|:--|
-| RMSNorm · FP32 | Warp Shuffle、共享内存归约、向量化加载与行内缓存 | 4096 × 4096 下 **352.27 GB/s**，相对 PyTorch **1.48×** |
-| Residual Add + RMSNorm | 合并残差相加与归一化，省去中间张量 | 4096 × 4096 下 **1123.84 → 565.12 μs** |
-| Bias + GELU | 一次读取完成偏置与激活 | 4096 × 4096 下相对分步表达式 **2.005×** |
-| Tensor Core GEMM | 分块矩阵乘、异步拷贝、双缓冲 | 3072 阶 FP16 输入、FP32 累加，**27.22 TFLOP/s** |
+[PyTorch 实现](moe_ep/routing.py)将通信分为 Dispatch、局部专家计算和 Combine。优化版从专家计数推导进程之间的收发划分，并在返回时反向复用。两个版本使用相同的 Top-K 输入，可直接对照输出。
 
-RMSNorm 有效带宽相当于理论显存带宽的 **91.72%**，3072 阶 GEMM 吞吐相当于同精度稠密峰值的 **70.69%**。两项均按计时和硬件规格估算。2048 阶 GEMM 和 4096 列 Softmax 在对应测试中略慢于 PyTorch。
+| 路径 | Dispatch | Combine | 总调用次数 |
+|:--|--:|--:|--:|
+| 基线 | 3 | 2 | 5 |
+| 计数复用与紧凑重排 | 2 | 1 | 3 |
 
-[查看全部 12 项结果、优化过程与测量口径](cuda-kernels/README.md)
-
-### 复核发布数据
+在 **CPU 双进程 Gloo** 上，两个版本均通过 5 类功能检查，包含重复路由、空专家和被屏蔽的槽位。调用次数减少 40%，尚未测量多卡延迟。[DeepEP 对照脚本](moe_ep/compare_deepep.py)保留为独立验证入口。
 
 ```sh
-cd cuda-kernels
-python verify_reference.py
+python moe_ep/check.py
 ```
 
-离线复核只依赖 Python 标准库。重新运行 GPU 实验请参阅[环境与复现步骤](cuda-kernels/README.md#复现实验)。
+## 推理运行时优化
 
-## 推理运行时实验
+以下为 RTX 3070 Ti Laptop GPU 上的独立微基准，与上面的专家并行功能测试分开记录。
 
-[运行时技术说明](RUNTIME.md)保留了批量 D2D 拷贝、异步通信、同步消除、MoE 多流与推测解码五组实验。这组数据单独记录在 [benchmarks/results.json](benchmarks/results.json)，与上面的单算子微基准分别统计。
+| 模块 | 对照场景 | 实测结果 |
+|:--|:--|:--|
+| [批量 D2D](src/fused_d2d/) | 256 × 16 KiB，统一入口与逐块循环 | 3.9725 → 0.0787 ms |
+| [异步 AllGather](src/async_allgather/) | 单卡独立流模拟 32 MB 通信负载 | 3.5484 → 2.4205 ms |
+| [异步传输](src/sync_elimination/) | 30 步，每步 4 MiB 元数据 | 60.71 → 26.93 ms |
+| [MoE 双流](src/moe_multistream/) | 共享专家与路由专家，8 层 | T=1 为 1.12×，T=16 为 0.99× |
+| [推测解码](src/speculative_mtp/) | 图模式下比较串行与重叠 | Batch 32 延迟降 11.11%，Batch 1 延迟增 11.82% |
 
-[技术报告](docs/technical-report.md) · [运行时源码](src/) · [测试](tests/) · [MIT License](LICENSE)
+[五组实验复现指南](RUNTIME.md) · [原有单元测试](tests/)
+
+## 相关项目
+
+[CUDA 高性能算子与基准](https://github.com/jackwubupt-ops/CUDA-) · [SGLang INT8 KV Cache](https://github.com/jackwubupt-ops/int8-kv-cache) · [MIT](LICENSE)
