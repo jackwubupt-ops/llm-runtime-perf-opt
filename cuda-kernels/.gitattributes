@@ -1,4 +1,0 @@
-*.cu -text
-*.py -text
-reference/*.json -text
-reference/*.csv -text
